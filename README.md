@@ -578,6 +578,7 @@ blackboard. If a batch has more than one variant, the card shows only the first.
 - `tap_to_set_status: true` (default `false`) makes each beer name tappable. A picker lists the statuses
   (planning, brewing, fermenting, conditioning, serving, completed) and calls
   `grainfather.set_brew_session_status` for that session, which updates the status on your Grainfather account.
+- `show_batch_number: true` (default `false`) prefixes each beer name with its batch number, e.g. `#58`.
 - On narrow screens, ABV and gravity move to a second line so beer names stay visible.
 
 ```yaml
