@@ -175,7 +175,7 @@
         "tap_to_set_status": "Tap a beer name to set its status",
         "tap_to_set_status_helper": "Shows a status picker when you tap a beer name. Changes the status on your Grainfather account.",
         "show_batch_number": "Show batch number",
-        "show_batch_number_helper": "Prefixes each beer name with its batch number, e.g. #58.",
+        "show_batch_number_helper": "Shows the batch number (e.g. #58) after each beer name. When off, any #number in the name is removed.",
         "status_cancel": "Cancel",
         "status_failed": "Could not change the status",
         "font_chalkboard": "Chalkboard (Chalkduster, then Kalam)",

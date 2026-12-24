@@ -483,10 +483,9 @@ class GrainfatherOnTapCard extends HTMLElement {
         ? rows
             .map((row, index) => {
               const no = `${index + 1}.`;
-              const batchPrefix = this._config && this._config.show_batch_number === true && row.batchNumber !== '-'
-                ? `#${_escapeHtml(row.batchNumber)} `
-                : '';
-              const styleLine = `${batchPrefix}${_escapeHtml(row.batchName)} (${_escapeHtml(row.style)})`;
+              const showBatchNumber = this._config && this._config.show_batch_number === true;
+              const displayName = _nameWithBatchNumber(row.batchName, row.batchNumber, showBatchNumber);
+              const styleLine = `${_escapeHtml(displayName)} (${_escapeHtml(row.style)})`;
               const metricParts = [];
               if (row.abv && row.abv !== '-') {
                 metricParts.push(row.abv);
@@ -766,6 +765,18 @@ class GrainfatherOnTapCard extends HTMLElement {
 }
 
 const _STATUS_CHOICES = ['planning', 'brewing', 'fermenting', 'conditioning', 'serving', 'completed'];
+
+// Grainfather session names usually embed the batch ("Saison #50"). Off strips that
+// "#NN" token; on keeps it, appending the batch number if the name lacks one.
+function _nameWithBatchNumber(name, batchNumber, show) {
+  const text = String(name == null ? '' : name);
+  if (show) {
+    if (/#\d+/.test(text) || !batchNumber || batchNumber === '-') return text;
+    return `${text} #${batchNumber}`;
+  }
+  const stripped = text.replace(/\s*#\d+\b/g, '').replace(/\s{2,}/g, ' ').trim();
+  return stripped || text;
+}
 
 function _fontOptions() {
   return [
