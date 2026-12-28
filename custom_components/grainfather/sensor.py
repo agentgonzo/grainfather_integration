@@ -30,6 +30,7 @@ from .api import (
     brew_session_unique_fragment,
     serialize_recipe_ingredients,
 )
+from .cap_color import cap_color_attributes
 from .const import (
     ACTIVE_BREW_SESSION_STATUSES,
     BREW_SESSION_STATUS_NAME_BY_CODE,
@@ -949,6 +950,12 @@ class GrainfatherSessionSensor(
         if attrs is None:
             return None
         if self.entity_description.key == "batch_number":
+            cap_colors = getattr(self.coordinator, "cap_colors", None)
+            attrs.update(
+                cap_color_attributes(
+                    cap_colors.get(session.batch_id) if cap_colors else None
+                )
+            )
             try:
                 batch_id = int(session.batch_id)
             except (TypeError, ValueError):

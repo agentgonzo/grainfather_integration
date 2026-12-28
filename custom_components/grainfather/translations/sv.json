@@ -41,6 +41,24 @@
       }
     },
     "select": {
+      "cap_color": {
+        "name": "Kapsylfärg",
+        "state": {
+          "none": "Ingen",
+          "red": "Röd",
+          "orange": "Orange",
+          "yellow": "Gul",
+          "green": "Grön",
+          "blue": "Blå",
+          "purple": "Lila",
+          "pink": "Rosa",
+          "brown": "Brun",
+          "black": "Svart",
+          "white": "Vit",
+          "silver": "Silver",
+          "gold": "Guld"
+        }
+      },
       "session_status": {
         "name": "Status",
         "state": {

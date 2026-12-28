@@ -177,6 +177,17 @@ card with a Jinja template, as shown below. Check the sensor in
 **Developer Tools > States** for the fields Grainfather supplies, such as `name`
 and `amount`.
 
+### Bottle Cap Color
+
+Each brew session has a **Cap color** select (`select.grainfather_<session>_cap_color`).
+Pick the color of the caps on that beer's bottles: none, red, orange, yellow,
+green, blue, purple, pink, brown, black, white, silver or gold. Grainfather has
+no such field, so Home Assistant stores the choice.
+
+The Batch Number sensor exposes it as `cap_color` (the option) and
+`cap_color_hex` (a CSS color). The On Tap card shows each beer name in its cap
+color, and white when none is set, so a red name is the beer with red caps.
+
 ### Fermentation Controller Target Temperature
 
 For a fermentation controller (`fermentation_device_type_id == 30`, or a device
@@ -580,6 +591,7 @@ blackboard. If a batch has more than one variant, the card shows only the first.
   `grainfather.set_brew_session_status` for that session, which updates the status on your Grainfather account.
 - `show_batch_number: true` (default `false`) keeps the batch number (e.g. `#58`) in each beer name; when off, any `#number` in the name is removed.
 - On narrow screens, ABV and gravity move to a second line so beer names stay visible.
+- Each beer name is shown in its [bottle cap color](#bottle-cap-color), or white when none is set.
 
 ```yaml
 type: custom:grainfather-on-tap-card

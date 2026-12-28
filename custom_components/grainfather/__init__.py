@@ -212,6 +212,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.data[CONF_PASSWORD],
     )
     coordinator = GrainfatherDataUpdateCoordinator(hass, api, entry)
+    await coordinator.cap_colors.async_load()
     await coordinator.async_config_entry_first_refresh()
     history_importer = GrainfatherHistoryImporter(hass, api, entry)
 

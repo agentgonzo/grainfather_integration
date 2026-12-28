@@ -344,7 +344,9 @@ class GrainfatherOnTapCard extends HTMLElement {
         const brewSessionId = attrs.brew_session_id != null ? attrs.brew_session_id : null;
         const recipeId = attrs.recipe_id != null ? attrs.recipe_id : null;
 
-        rows.push({ entityId, batchNumber, batchName, style, abv, originalGravity, notes, brewSessionId, recipeId, status });
+        const capColor = attrs.cap_color_hex ? String(attrs.cap_color_hex) : '';
+
+        rows.push({ entityId, batchNumber, batchName, style, abv, originalGravity, notes, brewSessionId, recipeId, status, capColor });
       }
 
       rows.sort((a, b) => {
@@ -447,11 +449,6 @@ class GrainfatherOnTapCard extends HTMLElement {
     }
   }
 
-  _chalkClass(index) {
-    const palette = ['chalk-white', 'chalk-yellow', 'chalk-blue', 'chalk-mint', 'chalk-pink', 'chalk-orange'];
-    return palette[index % palette.length];
-  }
-
   _render() {
     try {
       if (!this.shadowRoot) return;
@@ -485,7 +482,9 @@ class GrainfatherOnTapCard extends HTMLElement {
               const no = `${index + 1}.`;
               const showBatchNumber = this._config && this._config.show_batch_number === true;
               const displayName = _nameWithBatchNumber(row.batchName, row.batchNumber, showBatchNumber);
-              const styleLine = `${_escapeHtml(displayName)} (${_escapeHtml(row.style)})`;
+              // The name takes the bottle cap color (white when none is set),
+              // so a red name on the board is the beer with the red cap.
+              const styleLine = `<span class="beer-name" style="${_capColorStyle(row.capColor)}">${_escapeHtml(displayName)}</span> (${_escapeHtml(row.style)})`;
               const metricParts = [];
               if (row.abv && row.abv !== '-') {
                 metricParts.push(row.abv);
@@ -500,11 +499,11 @@ class GrainfatherOnTapCard extends HTMLElement {
                   <div class="line">
                     <span class="no chalk-white">${no}</span>
                     ${tappable
-                      ? `<button type="button" class="style tappable ${this._chalkClass(index)}" data-action="open-status" data-entity="${_escapeHtml(row.entityId)}">${styleLine}</button>`
-                      : `<span class="style ${this._chalkClass(index)}">${styleLine}</span>`}
+                      ? `<button type="button" class="style tappable chalk-white" data-action="open-status" data-entity="${_escapeHtml(row.entityId)}">${styleLine}</button>`
+                      : `<span class="style chalk-white">${styleLine}</span>`}
                     <span class="abv">${abv}</span>
                   </div>
-                  ${showNotes && row.notes ? `<div class="notes ${this._chalkClass(index)}">"${_escapeHtml(row.notes)}"</div>` : ''}
+                  ${showNotes && row.notes ? `<div class="notes chalk-white">"${_escapeHtml(row.notes)}"</div>` : ''}
                 </div>
               `;
             })
@@ -762,6 +761,20 @@ class GrainfatherOnTapCard extends HTMLElement {
       this._renderError(error);
     }
   }
+}
+
+const _DEFAULT_NAME_COLOR = '#ffffff';
+
+// Inline style for a beer name in its cap color. Very dark caps (black,
+// brown) get a light glow so they stay readable on the board.
+function _capColorStyle(hex) {
+  const color = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : _DEFAULT_NAME_COLOR;
+  const r = parseInt(color.slice(1, 3), 16) / 255;
+  const g = parseInt(color.slice(3, 5), 16) / 255;
+  const b = parseInt(color.slice(5, 7), 16) / 255;
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const glow = luminance < 0.25 ? ' text-shadow: 0 0 3px rgba(255, 255, 255, 0.85);' : '';
+  return `color: ${color};${glow}`;
 }
 
 const _STATUS_CHOICES = ['planning', 'brewing', 'fermenting', 'conditioning', 'serving', 'completed'];

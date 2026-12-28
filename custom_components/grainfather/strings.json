@@ -446,6 +446,24 @@
       }
     },
     "select": {
+      "cap_color": {
+        "name": "Cap color",
+        "state": {
+          "none": "None",
+          "red": "Red",
+          "orange": "Orange",
+          "yellow": "Yellow",
+          "green": "Green",
+          "blue": "Blue",
+          "purple": "Purple",
+          "pink": "Pink",
+          "brown": "Brown",
+          "black": "Black",
+          "white": "White",
+          "silver": "Silver",
+          "gold": "Gold"
+        }
+      },
       "session_status": {
         "name": "Status",
         "state": {

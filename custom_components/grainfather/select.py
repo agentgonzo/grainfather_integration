@@ -15,6 +15,7 @@ from .api import (
     brew_session_display_name,
     brew_session_unique_fragment,
 )
+from .cap_color import CAP_COLOR_NONE, CAP_COLOR_OPTIONS
 from .const import (
     BREW_SESSION_STATUS_NAME_BY_CODE,
     DEVICE_MANUFACTURER,
@@ -65,6 +66,18 @@ def _build_select_entities(
             known_unique_ids.add(status_unique_id)
             entities.append(
                 GrainfatherSessionStatusSelect(
+                    coordinator,
+                    entry,
+                    session.batch_id,
+                    session_fragment,
+                )
+            )
+
+        cap_unique_id = f"{entry.entry_id}_session_{session_fragment}_cap_color"
+        if cap_unique_id not in known_unique_ids:
+            known_unique_ids.add(cap_unique_id)
+            entities.append(
+                GrainfatherCapColorSelect(
                     coordinator,
                     entry,
                     session.batch_id,
@@ -167,6 +180,41 @@ class GrainfatherSessionStatusSelect(
             recipe_id, int(batch_id), status
         )
         self.coordinator.note_status_change(batch_id, status)
+
+
+class GrainfatherCapColorSelect(GrainfatherSessionStatusSelect):
+    """Bottle cap color, so a beer's color in Home Assistant matches its cap."""
+
+    _attr_translation_key = "cap_color"
+    _attr_options = CAP_COLOR_OPTIONS
+    _attr_icon = "mdi:bottle-soda-classic"
+
+    def __init__(
+        self,
+        coordinator: GrainfatherDataUpdateCoordinator,
+        entry: ConfigEntry,
+        batch_id: int | str | None,
+        session_unique_fragment: str,
+    ) -> None:
+        super().__init__(coordinator, entry, batch_id, session_unique_fragment)
+        self._attr_unique_id = (
+            f"{entry.entry_id}_session_{session_unique_fragment}_cap_color"
+        )
+
+    @property
+    def current_option(self) -> str | None:
+        if self._session is None:
+            return None
+        return self.coordinator.cap_colors.get(self._batch_id) or CAP_COLOR_NONE
+
+    async def async_select_option(self, option: str) -> None:
+        if option not in CAP_COLOR_OPTIONS:
+            raise HomeAssistantError(f"Unsupported cap color: {option}")
+        if self._batch_id is None:
+            raise HomeAssistantError("Brew session not found")
+        self.coordinator.cap_colors.async_set(self._batch_id, option)
+        # Rewrite the Batch Number sensor so cards see the color at once.
+        self.coordinator.async_update_listeners()
 
 
 class GrainfatherFermentationStepRampSelect(

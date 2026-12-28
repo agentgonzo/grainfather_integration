@@ -17,6 +17,7 @@ from .api import (
     GrainfatherAuthenticationError,
     GrainfatherSnapshot,
 )
+from .cap_color import GrainfatherCapColorStore
 from .const import (
     BREW_SESSION_STATUS_COMPLETED,
     CONF_ACTIVE_SCAN_INTERVAL,
@@ -72,6 +73,7 @@ class GrainfatherDataUpdateCoordinator(DataUpdateCoordinator[GrainfatherSnapshot
         self.api = api
         self.entry = entry
         self.esp_runtime = GrainfatherEspRuntimeStore()
+        self.cap_colors = GrainfatherCapColorStore(hass, entry.entry_id)
         self.esp_mqtt_subscriber: GrainfatherEspMqttSubscriber | None = None
         # On-demand MQTT for brewing equipment, keyed by chip ID.
         self.equipment_mqtt: dict[str, GrainfatherRawMqttSubscriber] = {}

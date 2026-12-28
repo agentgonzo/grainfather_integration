@@ -446,6 +446,24 @@
       }
     },
     "select": {
+      "cap_color": {
+        "name": "Kronkorkenfarbe",
+        "state": {
+          "none": "Keine",
+          "red": "Rot",
+          "orange": "Orange",
+          "yellow": "Gelb",
+          "green": "Grün",
+          "blue": "Blau",
+          "purple": "Lila",
+          "pink": "Rosa",
+          "brown": "Braun",
+          "black": "Schwarz",
+          "white": "Weiß",
+          "silver": "Silber",
+          "gold": "Gold"
+        }
+      },
       "session_status": {
         "name": "Status",
         "state": {
